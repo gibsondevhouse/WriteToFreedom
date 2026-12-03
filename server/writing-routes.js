@@ -1,3 +1,4 @@
+import {requestOwner} from './identity.js';
 import {writingRepository} from './writing-repository.js';
 import {supportedSchemaVersion} from './document-storage.js';
 import {validateWritingContent,writingContentSchemaVersion,writingRequestMaxBytes} from '../public/writing/document.js';
@@ -15,7 +16,7 @@ function metadata(input,current){
 
 /** JSON-only chapters/scenes endpoints; the caller routes these exact paths. */
 export async function writingRoute(request,env){
- const url=new URL(request.url),match=url.pathname.match(/^\/api\/(chapters|scenes)(?:\/([^/]+))?$/),owner=request.headers.get('oai-authenticated-user-id');
+ const url=new URL(request.url),match=url.pathname.match(/^\/api\/(chapters|scenes)(?:\/([^/]+))?$/),owner=requestOwner(request,env);
  if(!owner)return json({error:'Sign in to access your writing.'},401);
  if(!match)return json({error:'Writing entry not found.'},404);
  const [,collection,id]=match,scene=collection==='scenes',singular=scene?'scene':'chapter';

@@ -1,3 +1,4 @@
+import {requestOwner} from './identity.js';
 import {locationProfileGroups} from '../public/locations/template.js';
 import {repository} from './db.js';
 import {characterCast} from './sample-characters.js';
@@ -16,7 +17,7 @@ const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:
  * @returns {Promise<Response>} JSON {events, unplaced, undated, counts}, or error.
  */
 export async function timelineRoute(request,env){
- const owner=request.headers.get('oai-authenticated-user-id');if(!owner)return json({error:'Sign in to see your timeline.'},401);
+ const owner=requestOwner(request,env);if(!owner)return json({error:'Sign in to see your timeline.'},401);
  if(request.method!=='GET')return json({error:'Method not allowed.'},405);
  try{
   const db=repository(env.DB);

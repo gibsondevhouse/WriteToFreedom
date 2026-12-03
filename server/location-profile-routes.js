@@ -1,3 +1,4 @@
+import {requestOwner} from './identity.js';
 import {validateSchemaVersion} from './document-storage.js';
 import {repository} from './db.js';
 import {locationCatalog} from './countries.js';
@@ -15,7 +16,7 @@ const responseRecord=(record,locations)=>({...record,ancestry:ancestors(record,l
 /** Existing catalog identities only; creation continues through /api/locations. */
 export async function locationProfileRoute(request,env){
  const url=new URL(request.url),html=url.pathname.startsWith('/locations/'),id=url.pathname.split('/')[3];
- const owner=request.headers.get('oai-authenticated-user-id');
+ const owner=requestOwner(request,env);
  if(!owner)return json({error:'Sign in to access your locations.'},401);
  try{
   const db=repository(env.DB),locations=await locationCatalog(db,owner),location=locations.find(l=>l.id===id);

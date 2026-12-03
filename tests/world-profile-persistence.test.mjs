@@ -10,7 +10,7 @@ import {worldProfileCases,createWorldProfile,populatedWorldProfile,profileEndpoi
 function setup(t){
  const sqlite=new DatabaseSync(':memory:');t.after(()=>sqlite.close());
  for(const file of readdirSync('drizzle').filter(file=>file.endsWith('.sql')).sort())sqlite.exec(readFileSync('drizzle/'+file,'utf8'));
- const worker=createWorker({}),env={DB:d1Adapter(sqlite)},origin='https://novel.example';
+ const worker=createWorker({}),env={DB:d1Adapter(sqlite),TRUSTED_IDENTITY_HOSTS:'novel.example,writer.example'},origin='https://novel.example';
  const request=(path,method='GET',body,owner='field-audit')=>worker.fetch(new Request(origin+path,{method,headers:{'oai-authenticated-user-id':owner,origin,'content-type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);
  const json=async(path,method='GET',body)=>{const response=await request(path,method,body);assert.ok(response.ok,`${method} ${path}: ${response.status} ${response.ok?'':await response.text()}`);return response.json();};
  return {sqlite,request,json};

@@ -11,7 +11,7 @@ function setup(){
  const db=new DatabaseSync(':memory:');for(const file of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(readFileSync('drizzle/'+file,'utf8'));
  const worker=createWorker({});
  return {db,async request(path,method='GET',data,owner='author'){
-  return worker.fetch(new Request('https://novel.example'+path,{method,headers:{'oai-authenticated-user-id':owner,origin:'https://novel.example','content-type':'application/json'},...(data===undefined?{}:{body:JSON.stringify(data)})}),{DB:d1Adapter(db)});
+  return worker.fetch(new Request('https://novel.example'+path,{method,headers:{'oai-authenticated-user-id':owner,origin:'https://novel.example','content-type':'application/json'},...(data===undefined?{}:{body:JSON.stringify(data)})}),{DB:d1Adapter(db),TRUSTED_IDENTITY_HOSTS:'novel.example,writer.example'});
  }};
 }
 test('ratings distinguish unrated from zero and reject invalid keys, fractions, or ranges',()=>{

@@ -18,7 +18,7 @@ const document=value=>({type:'doc',content:[paragraph(value)]});
 function setup(t){
  const sqlite=new DatabaseSync(':memory:');t.after(()=>sqlite.close());
  for(const file of migrations)sqlite.exec(readFileSync('drizzle/'+file,'utf8'));
- const env={DB:d1Adapter(sqlite)};
+ const env={DB:d1Adapter(sqlite),TRUSTED_IDENTITY_HOSTS:'novel.example,writer.example'};
  const request=(path,method='GET',body,owner='author',headers={})=>writingRoute(new Request(origin+path,{method,headers:{...(owner?{'oai-authenticated-user-id':owner}:{}),origin,'content-type':'application/json',...headers},...(body===undefined?{}:{body:typeof body==='string'?body:JSON.stringify(body)})}),env);
  const get=async(path,owner='author')=>{const response=await request(path,'GET',undefined,owner);assert.equal(response.status,200,await response.clone().text());return response.json();};
  const chapter=async(extra={},owner='author')=>{const response=await request('/api/chapters','POST',{id:crypto.randomUUID(),title:'First chapter',summary:'',...extra},owner);assert.equal(response.status,201,await response.clone().text());return response.json();};
