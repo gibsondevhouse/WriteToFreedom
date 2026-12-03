@@ -15,7 +15,7 @@ test('every directory and entity profile receives one shared sidebar and header 
   }
   const worker = createWorker(assets);
   for (const path of ['/', '/dashboard/', '/characters/', '/factions/', '/locations/', '/timeline/', '/characters/claude/', '/factions/sample-ember/', '/locations/countries/sample-kingdom/', '/locations/cities/sample-capital/']) {
-    const response = await worker.fetch(new Request('https://novel.example'+path,{headers:{'oai-authenticated-user-id':'author'}}),{DB:d1Adapter(sqlite)});
+    const response = await worker.fetch(new Request('https://novel.example'+path,{headers:{'oai-authenticated-user-id':'author'}}),{DB:d1Adapter(sqlite),TRUSTED_IDENTITY_HOSTS:'novel.example,writer.example'});
     assert.equal(response.status,200,path);
     const html = await response.text();
     assert.equal((html.match(/aria-label="Workspace sidebar"/g)||[]).length,1,path);

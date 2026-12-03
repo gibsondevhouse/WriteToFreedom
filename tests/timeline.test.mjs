@@ -8,7 +8,7 @@ import {parseStoryDate,collectTimeline,filterEvents,timelineRows,zoomAt,fitView,
 const origin='https://novel.example';
 function setup(){
  const sqlite=new DatabaseSync(':memory:');for(const file of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())sqlite.exec(readFileSync('drizzle/'+file,'utf8'));
- const worker=createWorker({'/timeline/index.html':{content:readFileSync('public/timeline/index.html','utf8'),type:'text/html'}}),env={DB:d1Adapter(sqlite)};
+ const worker=createWorker({'/timeline/index.html':{content:readFileSync('public/timeline/index.html','utf8'),type:'text/html'}}),env={DB:d1Adapter(sqlite),TRUSTED_IDENTITY_HOSTS:'novel.example,writer.example'};
  return async(path,method='GET',body,owner='author-a')=>worker.fetch(new Request(origin+path,{method,headers:{...(owner?{'oai-authenticated-user-id':owner}:{}),...(body===undefined?{}:{origin,'content-type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);
 }
 test('timeline parses explicit date precision, leap years, approximations and BCE without guessing',()=>{

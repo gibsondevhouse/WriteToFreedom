@@ -12,7 +12,7 @@ import {arcBeats,pacingMetrics,storyArcFields,storyArcHideableFields} from '../p
 function setup(t){
  const sqlite=new DatabaseSync(':memory:');t.after(()=>sqlite.close());
  for(const name of readdirSync('drizzle').filter(name=>name.endsWith('.sql')).sort())sqlite.exec(readFileSync('drizzle/'+name,'utf8'));
- const worker=createWorker({}),env={DB:d1Adapter(sqlite)},origin='https://writer.example';
+ const worker=createWorker({}),env={DB:d1Adapter(sqlite),TRUSTED_IDENTITY_HOSTS:'novel.example,writer.example'},origin='https://writer.example';
  const request=(path,method='GET',body)=>worker.fetch(new Request(origin+path,{method,headers:{'oai-authenticated-user-id':'narrative-audit',origin,'content-type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);
  const save=async(path,method,body)=>{const response=await request(path,method,body);assert.equal(response.status,method==='POST'?201:200,await response.clone().text());return response.json();};
  const stored=(table,id)=>{const document=JSON.parse(sqlite.prepare(`SELECT document FROM ${table} WHERE id = ?`).get(id).document);assertDocumentSchema(table==='story_arcs'?'storyArc':'lore_'+document.type,document);return document;};

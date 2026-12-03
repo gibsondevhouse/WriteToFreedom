@@ -1,3 +1,4 @@
+import {requestOwner} from './identity.js';
 import {validateSchemaVersion} from './document-storage.js';
 import {validateChoiceSelections} from '../public/profiles/choice-selections.js';
 import {multiChoiceFields} from '../public/profiles/choices.js';
@@ -148,7 +149,7 @@ function createAppWorker(assets) { return {async fetch(request,env) {
  const api=path==='/api/characters'||path.startsWith('/api/characters/');
  const profile=path.match(/^\/characters\/([0-9a-f-]{36}|claude|gpt|deepseek|gemini)\/$/i);
  if(api||profile) {
-  const owner=request.headers.get('oai-authenticated-user-id');
+  const owner=requestOwner(request,env);
   if(!owner) return json({error:'Sign in to access your characters.'},401);
   try {
    const db=repository(env.DB);

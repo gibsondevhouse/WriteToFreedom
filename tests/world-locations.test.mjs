@@ -8,7 +8,7 @@ import {ancestors,selectLocations} from '../public/locations/data.js';
 import {nationalityGroups,profileChoices} from '../public/profiles/choices.js';
 function setup(){
  const db=new DatabaseSync(':memory:');for(const f of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(readFileSync('drizzle/'+f,'utf8'));
- const worker=createWorker({}),env={DB:d1Adapter(db)};
+ const worker=createWorker({}),env={DB:d1Adapter(db),TRUSTED_IDENTITY_HOSTS:'novel.example,writer.example'};
  async function request(path,method='GET',body,owner='author'){
   return worker.fetch(new Request('https://novel.example'+path,{method,headers:{origin:'https://novel.example','content-type':'application/json','oai-authenticated-user-id':owner},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);
  }

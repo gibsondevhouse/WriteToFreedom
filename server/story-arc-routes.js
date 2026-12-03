@@ -1,3 +1,4 @@
+import {requestOwner} from './identity.js';
 import {validateSchemaVersion} from './document-storage.js';
 import {repository} from './db.js';
 import {characterCast} from './sample-characters.js';
@@ -56,7 +57,7 @@ function validate(input,current,targets,arcs,allowBlankName=false){
  return document;
 }
 export async function storyArcRoute(request,env){
- const url=new URL(request.url),html=url.pathname.startsWith('/story-arcs/'),id=url.pathname.split('/')[html?2:3],owner=request.headers.get('oai-authenticated-user-id');
+ const url=new URL(request.url),html=url.pathname.startsWith('/story-arcs/'),id=url.pathname.split('/')[html?2:3],owner=requestOwner(request,env);
  if(!owner)return json({error:'Sign in to access your story arcs.'},401);
  if(!['GET','HEAD','POST','PUT'].includes(request.method)||html&&!['GET','HEAD'].includes(request.method)||!html&&request.method==='HEAD'||id&&request.method==='POST'||!id&&request.method==='PUT')return json({error:'Method not allowed.'},405);
  try{

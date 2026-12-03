@@ -21,7 +21,7 @@ test('notes validate IDs, source fields, text, anchors and duplicates',()=>{
 });
 test('authored notes save with text, render as references, appear on the card, and stay private',async()=>{
  const db=new DatabaseSync(':memory:');for(const file of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(readFileSync('drizzle/'+file,'utf8'));
- const worker=createWorker({}),env={DB:d1Adapter(db)};
+ const worker=createWorker({}),env={DB:d1Adapter(db),TRUSTED_IDENTITY_HOSTS:'novel.example,writer.example'};
  const request=(path,method='GET',body,owner='author')=>worker.fetch(new Request('https://novel.example'+path,{method,headers:{origin:'https://novel.example','content-type':'application/json','oai-authenticated-user-id':owner},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);
  try{
   const original=await (await request('/api/characters/gemini')).json(),note={id:crypto.randomUUID(),field:'arc',position:5,text:'A promise <never> forgotten.'};
@@ -37,7 +37,7 @@ test('authored notes save with text, render as references, appear on the card, a
 
 test('linked notes persist typed connections, tags and lore, with private backlinks and target validation',async()=>{
  const db=new DatabaseSync(':memory:');for(const file of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(readFileSync('drizzle/'+file,'utf8'));
- const worker=createWorker({}),env={DB:d1Adapter(db)};
+ const worker=createWorker({}),env={DB:d1Adapter(db),TRUSTED_IDENTITY_HOSTS:'novel.example,writer.example'};
  const request=(path,method='GET',body,owner='author')=>worker.fetch(new Request('https://novel.example'+path,{method,headers:{origin:'https://novel.example','content-type':'application/json','oai-authenticated-user-id':owner},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);
  try{
   let shona=await (await request('/api/characters/claude')).json();
@@ -68,7 +68,7 @@ test('note metadata rejects unsafe links and oversized tags without accepting ar
 
 test('inline note pills save their positions in prose, render as blue links, and remove backlinks when deleted',async()=>{
  const db=new DatabaseSync(':memory:');for(const file of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(readFileSync('drizzle/'+file,'utf8'));
- const worker=createWorker({}),env={DB:d1Adapter(db)};
+ const worker=createWorker({}),env={DB:d1Adapter(db),TRUSTED_IDENTITY_HOSTS:'novel.example,writer.example'};
  const request=(path,method='GET',body)=>worker.fetch(new Request('https://novel.example'+path,{method,headers:{origin:'https://novel.example','content-type':'application/json','oai-authenticated-user-id':'author'},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);
  try{
   let character=await (await request('/api/characters/gemini')).json();
@@ -94,7 +94,7 @@ test('legacy connections become inline references without duplicating names, and
 
 test('quick-created items of every linkable type can be inserted and saved without replacing the current profile',async()=>{
  const db=new DatabaseSync(':memory:');for(const file of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(readFileSync('drizzle/'+file,'utf8'));
- const worker=createWorker({}),env={DB:d1Adapter(db)};
+ const worker=createWorker({}),env={DB:d1Adapter(db),TRUSTED_IDENTITY_HOSTS:'novel.example,writer.example'};
  const request=(path,method='GET',body,owner='author')=>worker.fetch(new Request('https://novel.example'+path,{method,headers:{origin:'https://novel.example','content-type':'application/json','oai-authenticated-user-id':owner},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);
  try{
   const id=crypto.randomUUID();let response=await request('/api/characters','POST',{id,name:'New traveler'});assert.equal(response.status,201);const created=await response.json();assert.equal(created.name,'New traveler');assert.equal(created.firstName,'New traveler');

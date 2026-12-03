@@ -6,7 +6,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {createWorker} from '../server/app.js';
 import {d1Adapter} from '../scripts/sqlite-adapter.mjs';
 const origin='https://novel.example';
-function setup(){const sqlite=new DatabaseSync(':memory:');for(const file of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())sqlite.exec(readFileSync('drizzle/'+file,'utf8'));const worker=createWorker({}),env={DB:d1Adapter(sqlite)};return async(path,method='GET',body)=>worker.fetch(new Request(origin+path,{method,headers:{'oai-authenticated-user-id':'author-a',...(body===undefined?{}:{origin,'content-type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);}
+function setup(){const sqlite=new DatabaseSync(':memory:');for(const file of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())sqlite.exec(readFileSync('drizzle/'+file,'utf8'));const worker=createWorker({}),env={DB:d1Adapter(sqlite),TRUSTED_IDENTITY_HOSTS:'novel.example,writer.example'};return async(path,method='GET',body)=>worker.fetch(new Request(origin+path,{method,headers:{'oai-authenticated-user-id':'author-a',...(body===undefined?{}:{origin,'content-type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);}
 test('calendar weekday and month grids handle Gregorian boundaries, BCE and years below 100',()=>{
  for(const [year,month,day] of [[2024,2,29],[2000,1,1],[1900,3,1],[1,1,1],[99,12,31],[0,12,31],[-43,3,15]]){const reference=new Date(0);reference.setUTCFullYear(year,month-1,day);reference.setUTCHours(0,0,0,0);assert.equal(weekday(year,month,day),reference.getUTCDay());}
  assert.equal(weekday(2026,6,16),2);assert.deepEqual(shiftMonth(0,12,1),{year:1,month:1});assert.deepEqual(shiftMonth(1,1,-1),{year:0,month:12});

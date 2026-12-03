@@ -227,7 +227,8 @@ The adapter supplies the D1 methods used by this repository: prepared statements
 | Setting or resource | Current behavior |
 | --- | --- |
 | `env.DB` | Required D1-compatible database binding for persisted data. |
-| `oai-authenticated-user-id` | Request header used as the owner identity by private routes. |
+| `oai-authenticated-user-id` | Request header used as the owner identity by private routes, honored only on trusted hostnames (see below). |
+| `env.TRUSTED_IDENTITY_HOSTS` | Optional comma-separated exact hostnames whose identity header is trusted, in addition to `*.chatgpt.site`. Unset in hosted Sites deployments. |
 | Local author | `local-development-author`, injected by `scripts/dev.mjs`. |
 | Local bind address | `127.0.0.1`, hard-coded in `scripts/dev.mjs`. |
 | Local browser hosts | `127.0.0.1:<port>` and `localhost:<port>` retain their own matching request origins. |
@@ -236,9 +237,13 @@ The adapter supplies the D1 methods used by this repository: prepared statements
 | Hosted binding metadata | `.openai/hosting.json` declares D1 binding `DB`; R2 is unset. |
 | Environment-file loading | None in the current build or development scripts. |
 
-The hosted application expects the Sites authentication layer to provide the authenticated-user header. The Worker trusts that header; it does not implement a password login, validate a user token itself, or accept an owner ID from a JSON payload. Any alternative hosting integration must establish the trusted header at its authentication boundary.
+The hosted application expects the Sites authentication layer to provide the authenticated-user header. The Worker does not implement a password login, validate a user token itself, or accept an owner ID from a JSON payload. The header is unsigned, so it is only as trustworthy as the edge that sets it.
 
-The local server **overwrites** the identity header on every request. Passing another identity with `curl` against the local server will not simulate another author. Use the test fixtures, which invoke `worker.fetch` directly, to exercise multiple owners and unauthenticated requests.
+`server/identity.js` makes that trust boundary explicit and fails closed. Every private route resolves its owner through `requestOwner(request, env)`, which honors the header only when the request was routed on a trusted hostname: any `*.chatgpt.site` subdomain (the Sites edge), or an exact hostname listed in `env.TRUSTED_IDENTITY_HOSTS`. A request that reaches the Worker any other way, such as a `workers.dev` URL or a self-hosted copy of this repository, gets no identity and private routes answer `401`, even if it sends the header. Owner IDs longer than 256 characters or containing control characters are also rejected.
+
+Only add a hostname to `TRUSTED_IDENTITY_HOSTS` if every request to it passes through a layer that strips any client-supplied identity header and sets its own. Never add a `workers.dev` hostname. To host elsewhere, put an authenticating proxy that overwrites the header in front of the Worker, or replace `requestOwner` with real token verification.
+
+The local server **overwrites** the identity header on every request and trusts it only on `127.0.0.1` and `localhost`, the hosts it binds to. Passing another identity with `curl` against the local server will not simulate another author. Use the test fixtures, which invoke `worker.fetch` directly, to exercise multiple owners and unauthenticated requests.
 
 JSON mutations require both an `Origin` header exactly matching the request URL's origin and a `Content-Type` beginning with `application/json`. Browser calls use same-origin requests. Command-line clients must supply these headers explicitly. Missing identity results in `401`; failed origin/content-type checks result in `403`.
 
@@ -556,6 +561,7 @@ The suite uses the built-in Node test runner and strict assertions. Database-bac
 | `tests/character-cards.test.mjs` | Shared cards, projections, actions, artwork, ratings, featured items. |
 | `tests/connections-map.test.mjs` | Connection graph derivation and layout. |
 | `tests/cursor-notes.test.mjs` | Authored notes, source anchors, links, and composer behavior. |
+| `tests/identity.test.mjs` | Identity trust boundary: forged headers on untrusted hosts, lookalike hostnames, malformed owner IDs. |
 | `tests/world-locations.test.mjs` | Extended world hierarchy, optional parents, country ancestry and custom nationality continents. |
 | `tests/characters.test.mjs` | Creation/retry behavior, ownership, relationships, normalization, sample overrides, validation, rendering, visibility. |
 | `tests/factions.test.mjs` | Profile persistence, ownership, founder/leader links, renames, membership, escaping. |
@@ -611,7 +617,7 @@ Before deploying application changes:
 
 1. Run the relevant tests and build.
 2. Review any new migrations and ensure they are committed.
-3. Confirm that the deployment provides `env.DB` and the authenticated-user header.
+3. Confirm that the deployment provides `env.DB` and the authenticated-user header, and that it is served on a `*.chatgpt.site` hostname or one listed in `TRUSTED_IDENTITY_HOSTS`.
 4. After deployment, verify the affected profile or directory, persistence after reopening, and any changed timeline behavior.
 
 The local SQLite adapter does not verify hosted authentication, D1 provisioning, or deployment migration execution. Those are integration checks in the target environment.
@@ -626,7 +632,7 @@ The local SQLite adapter does not verify hosted authentication, D1 provisioning,
 | Source edits do not appear | Stop the server, rebuild, restart, and reload the browser. |
 | `EADDRINUSE` on port 4173 | Stop the existing listener or intentionally change the hard-coded development address/port references. |
 | API write returns `403` in `curl` | Supply the matching `Origin` and JSON content type. `localhost` and `127.0.0.1` are different origins. |
-| Hosted private route returns `401` | Check that the hosting authentication layer supplies the authenticated-user header. |
+| Hosted private route returns `401` | Check that the hosting authentication layer supplies the authenticated-user header and that the hostname is trusted (logs show `Ignoring oai-authenticated-user-id on untrusted host`). |
 | Changing the local identity header has no effect | The development server overwrites it; use direct Worker test fixtures for multiple authors. |
 | Save returns `409` | Read the response message. For stale versions, preserve unsaved text, reload the latest record, and reapply the edit. |
 | API or profile returns `503` | Inspect server logs and verify `env.DB` and applied migrations. |

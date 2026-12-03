@@ -12,7 +12,7 @@ const origin='https://novel.example';
 function setup(t){
  const sqlite=new DatabaseSync(':memory:');t.after(()=>sqlite.close());
  for(const file of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())sqlite.exec(readFileSync('drizzle/'+file,'utf8'));
- const worker=createWorker({}),env={DB:d1Adapter(sqlite)};
+ const worker=createWorker({}),env={DB:d1Adapter(sqlite),TRUSTED_IDENTITY_HOSTS:'novel.example,writer.example'};
  const request=(path,method='GET',body,owner='author',headers={})=>worker.fetch(new Request(origin+path,{method,headers:{...(owner?{'oai-authenticated-user-id':owner}:{}),origin,'content-type':'application/json',...headers},...(body===undefined?{}:{body:typeof body==='string'?body:JSON.stringify(body)})}),env);
  const get=async path=>{const r=await request(path);assert.equal(r.status,200);return r.json();};
  const create=async(type,extra={})=>{const r=await request('/api/lore','POST',{id:crypto.randomUUID(),type,name:'Test '+type,...extra});assert.equal(r.status,201,await r.clone().text());return r.json();};

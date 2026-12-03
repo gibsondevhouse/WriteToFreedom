@@ -1,3 +1,4 @@
+import {requestOwner} from './identity.js';
 import {validateSchemaVersion} from './document-storage.js';
 import {validImageUrl} from '../public/locations/countries/template.js';
 import {readHiddenFields} from '../public/profiles/schema.js';
@@ -22,7 +23,7 @@ const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:
  */
 export async function factionRoute(request,env){
  const url=new URL(request.url),profile=url.pathname.startsWith('/factions/'),id=url.pathname.split('/')[profile?2:3];
- const owner=request.headers.get('oai-authenticated-user-id');if(!owner)return json({error:'Sign in to access your factions.'},401);
+ const owner=requestOwner(request,env);if(!owner)return json({error:'Sign in to access your factions.'},401);
  try{
   const db=repository(env.DB),factions=await factionCatalog(db,owner),current=factions.find(f=>f.id===id);
   if(profile){

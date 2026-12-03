@@ -9,7 +9,7 @@ import {validateNoteConnections} from '../server/note-connections.js';
 function setup(t){
  const sqlite=new DatabaseSync(':memory:');t.after(()=>sqlite.close());
  for(const file of readdirSync('drizzle').filter(name=>name.endsWith('.sql')).sort())sqlite.exec(readFileSync('drizzle/'+file,'utf8'));
- const worker=createWorker({}),env={DB:d1Adapter(sqlite)},origin='https://novel.example';
+ const worker=createWorker({}),env={DB:d1Adapter(sqlite),TRUSTED_IDENTITY_HOSTS:'novel.example,writer.example'},origin='https://novel.example';
  const request=(path,method='GET',body)=>worker.fetch(new Request(origin+path,{method,headers:{origin,'content-type':'application/json','oai-authenticated-user-id':'author'},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);
  const get=async path=>{const response=await request(path);assert.equal(response.status,200,await response.clone().text());return response.json();};
  const create=async(path,body)=>{const response=await request(path,'POST',body);assert.equal(response.status,201,await response.clone().text());return response.json();};

@@ -1,3 +1,4 @@
+import {requestOwner} from './identity.js';
 import {validateSchemaVersion} from './document-storage.js';
 import {locationTemplates} from '../public/locations/template.js';
 import {connectedNotes} from './note-connections.js';
@@ -18,7 +19,7 @@ const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:
  * @returns {Promise<Response>} JSON record/envelope or error; creation uses 201.
  */
 export async function locationRoute(request,env){
- const owner=request.headers.get('oai-authenticated-user-id');if(!owner)return json({error:'Sign in to access your locations.'},401);
+ const owner=requestOwner(request,env);if(!owner)return json({error:'Sign in to access your locations.'},401);
  try{
   const db=repository(env.DB),records=await locationCatalog(db,owner);
   if(request.method==='GET'){const cast=characterCast(await db.list(owner)),lore=await db.listLore(owner);return json({locations:records.map(l=>({...l,linkedNotes:connectedNotes(cast,{kind:'location',id:l.id},lore)}))});}

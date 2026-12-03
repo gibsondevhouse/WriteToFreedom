@@ -1,3 +1,4 @@
+import {requestOwner} from './identity.js';
 import {loreCard} from './lore.js';
 import {locationProfileGroups} from '../public/locations/template.js';
 import {locationPaths} from '../public/locations/data.js';
@@ -55,7 +56,7 @@ export function dashboardData({characters,factions,locations,countries,cities,lo
  * @returns {Promise<Response>} Owner-scoped dashboard JSON with no-store headers.
  */
 export async function dashboardRoute(request,env){
- const owner=request.headers.get('oai-authenticated-user-id');
+ const owner=requestOwner(request,env);
  if(!owner)return json({error:'Sign in to see your dashboard.'},401);
  if(request.method!=='GET')return json({error:'Method not allowed.'},405);
  try{

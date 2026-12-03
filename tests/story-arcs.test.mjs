@@ -10,7 +10,7 @@ import {searchCatalog} from '../public/dashboard/search.js';
 const origin='https://novel.example';
 function setup(t){
  const sqlite=new DatabaseSync(':memory:');t.after(()=>sqlite.close());for(const file of readdirSync('drizzle').filter(name=>name.endsWith('.sql')).sort())sqlite.exec(readFileSync('drizzle/'+file,'utf8'));
- const worker=createWorker({}),env={DB:d1Adapter(sqlite)};
+ const worker=createWorker({}),env={DB:d1Adapter(sqlite),TRUSTED_IDENTITY_HOSTS:'novel.example,writer.example'};
  const request=(path,method='GET',body,owner='author-a',source=origin)=>worker.fetch(new Request(origin+path,{method,headers:{...(owner?{'oai-authenticated-user-id':owner}:{}),...(body===undefined?{}:{origin:source,'content-type':'application/json'})},...(body===undefined?{}:{body:typeof body==='string'?body:JSON.stringify(body)})}),env);
  return {request};
 }

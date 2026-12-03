@@ -1,3 +1,4 @@
+import {requestOwner} from './identity.js';
 import {validateSchemaVersion} from './document-storage.js';
 import {parentChoices} from '../public/locations/data.js';
 import {readHiddenFields} from '../public/profiles/schema.js';
@@ -21,7 +22,7 @@ const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:
  * @returns {Promise<Response>} Expected errors are JSON; processing failures are 503.
  */
 export async function countryRoute(request,env){
- const url=new URL(request.url),id=url.pathname.split('/')[3],profile=url.pathname.startsWith('/locations/'),owner=request.headers.get('oai-authenticated-user-id');
+ const url=new URL(request.url),id=url.pathname.split('/')[3],profile=url.pathname.startsWith('/locations/'),owner=requestOwner(request,env);
  if(!owner)return json({error:'Sign in to access your countries.'},401);
  try{
   const db=repository(env.DB),locations=await locationCatalog(db,owner),location=locations.find(l=>l.id===id&&l.type==='country');

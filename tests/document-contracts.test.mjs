@@ -48,7 +48,7 @@ test('exact choice arrays preserve punctuation and distinguish legacy edits from
 test('character prose, choices and nested notes validate against the explicit schema after physical storage',async t=>{
  const sqlite=new DatabaseSync(':memory:');t.after(()=>sqlite.close());
  for(const name of readdirSync('drizzle').filter(name=>name.endsWith('.sql')).sort())sqlite.exec(readFileSync('drizzle/'+name,'utf8'));
- const worker=createWorker({}),origin='https://writer.example',env={DB:d1Adapter(sqlite)},id=crypto.randomUUID();
+ const worker=createWorker({}),origin='https://writer.example',env={DB:d1Adapter(sqlite),TRUSTED_IDENTITY_HOSTS:'novel.example,writer.example'},id=crypto.randomUUID();
  const request=(path,method,body)=>worker.fetch(new Request(origin+path,{method,headers:{origin,'content-type':'application/json','oai-authenticated-user-id':'schema-audit'},...(body?{body:JSON.stringify(body)}:{})}),env);
  const created=await (await request('/api/characters','POST',{id})).json(),noteId=crypto.randomUUID();
  const payload={...created,firstName:'Mira',roles:'Singer · historian',choiceSelections:{roles:['Singer · historian']},biography:'Origin [1]',attributeRatings:{strength:0,charisma:99},hiddenFields:['biography'],notes:[{id:noteId,field:'biography',position:7,text:'Recorded by Claude',title:'Provenance',type:'lore',tags:['source'],content:[{text:'Recorded by '},{text:'Claude',ref:{kind:'character',id:'claude'}}]}],cardConnection:{kind:'location',id:'sample-capital'}};

@@ -13,7 +13,7 @@ const origin='https://novel.example';
 function setup(t){
  const sqlite=new DatabaseSync(':memory:');t.after(()=>sqlite.close());
  for(const file of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())sqlite.exec(readFileSync('drizzle/'+file,'utf8'));
- const worker=createWorker({}),env={DB:d1Adapter(sqlite)};
+ const worker=createWorker({}),env={DB:d1Adapter(sqlite),TRUSTED_IDENTITY_HOSTS:'novel.example,writer.example'};
  const request=(path,method='GET',body,owner='author',extra={})=>worker.fetch(new Request(origin+path,{method,headers:{...(owner?{'oai-authenticated-user-id':owner}:{}),origin,'content-type':'application/json',...extra},...(body===undefined?{}:{body:typeof body==='string'?body:JSON.stringify(body)})}),env);
  async function create(type,parentId=['area','landmark'].includes(type)?'sample-capital':null,name='Test '+type){
   const response=await request('/api/locations','POST',{id:crypto.randomUUID(),name,type,parentId,...(type==='area'?{areaType:'Neighborhood'}:{})});
